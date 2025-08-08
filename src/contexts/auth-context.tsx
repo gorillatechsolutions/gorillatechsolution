@@ -38,7 +38,7 @@ const AuthContext = createContext<AuthContextType | undefined>(undefined);
 const USERS_STORAGE_KEY = 'users';
 const CURRENT_USER_STORAGE_KEY = 'user';
 
-const defaultUsers: User[] = [
+export const defaultUsers: User[] = [
   {
     name: 'Admin User',
     username: 'admin',
@@ -104,12 +104,19 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       
       if (storedUsers) {
         allUsers = JSON.parse(storedUsers);
-      }
-      
-      const adminExists = allUsers.some(u => u.username === 'admin');
-      if (!adminExists) {
-        allUsers = defaultUsers;
-        localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(allUsers));
+        // Fallback for empty users array after setup
+        if (allUsers.length === 0 && process.env.NEXT_PUBLIC_IS_CONFIGURED !== 'true') {
+           allUsers = defaultUsers;
+           localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(allUsers));
+        }
+      } else {
+        // Only set default users if not configured
+        if(process.env.NEXT_PUBLIC_IS_CONFIGURED !== 'true') {
+            allUsers = defaultUsers;
+            localStorage.setItem(USERS_STORAGE_KEY, JSON.stringify(allUsers));
+        } else {
+            allUsers = [];
+        }
       }
       
       setUsers(allUsers);
@@ -120,7 +127,11 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
     } catch (e) {
         console.error("Failed to parse data from localStorage", e);
-        setUsers(defaultUsers);
+        if(process.env.NEXT_PUBLIC_IS_CONFIGURED !== 'true') {
+            setUsers(defaultUsers);
+        } else {
+            setUsers([]);
+        }
         setUser(null);
     } finally {
         setLoading(false);

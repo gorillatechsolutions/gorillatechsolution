@@ -23,6 +23,19 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const isConfigured = process.env.NEXT_PUBLIC_IS_CONFIGURED === 'true';
+
+  if (!isConfigured) {
+    return (
+      <html lang="en" suppressHydrationWarning>
+        <body className={cn('min-h-screen bg-background font-body antialiased')}>
+           {children}
+           <Toaster />
+        </body>
+      </html>
+    )
+  }
+
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
